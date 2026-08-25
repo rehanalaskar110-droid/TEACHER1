@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mystery Box — Made for Manisha Miss</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#321047,#7628a8,#e83e8c);color:#fff}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 15px;text-align:center}
+.card{width:min(850px,100%);background:#fff;color:#34243b;border-radius:28px;padding:38px 25px;box-shadow:0 25px 70px #0006}
+.gift{font-size:80px;animation:float 2s infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(5deg)}}
+.by{color:#e64980;font-weight:bold;letter-spacing:1px}
+h1{font-size:clamp(38px,8vw,68px);color:#7628a8;margin:14px 0}
+h2{color:#7628a8;font-size:32px}
+.sub{color:#765a7d;font-size:18px;line-height:1.6}
+label{display:block;text-align:left;color:#63346f;font-weight:bold;margin:17px 0 7px}
+input,select,textarea{width:100%;padding:15px;border:2px solid #ead7ee;border-radius:12px;font-size:16px;font-family:inherit}
+textarea{min-height:130px;resize:vertical}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice,.status{padding:14px;border:2px solid #ead7ee;border-radius:12px;cursor:pointer;color:#51345a;font-weight:bold;background:#fff}
+.choice.selected,.status.selected{background:#f0ddff;border-color:#8e2de2}
+.btn{border:0;border-radius:30px;padding:16px 28px;background:#ffd43b;color:#24102b;font-weight:bold;font-size:17px;cursor:pointer;margin-top:24px}
+.error{color:#d6336c;font-weight:bold;margin-top:12px}
+#game,#result{display:none}
+.top{display:flex;justify-content:space-between;color:#7628a8;font-weight:bold;gap:10px;flex-wrap:wrap}
+.box-page{min-height:75vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.box{width:220px;height:240px;border:0;border-radius:28px;background:linear-gradient(145deg,#a64ee8,#5f1590);box-shadow:0 25px 45px #0004;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center}
+.box:hover{transform:translateY(-10px) scale(1.04)}
+.box span{font-size:105px}
+.hint{color:#765a7d;margin-top:20px}
+#inside{display:none;background:#fff1f8;border-radius:22px;padding:25px;margin-top:25px;width:100%}
+.type{color:#e64980;font-weight:bold;letter-spacing:2px}
+.task{font-size:29px;color:#7628a8;font-weight:bold;margin:12px 0}
+.detail{font-size:18px;line-height:1.6;color:#402c47}
+.answer-area{margin-top:18px;text-align:left}
+.statuses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.status{font-size:15px;text-align:center}
+.status.selected{color:#5f1590}
+.next{background:#7628a8;color:#fff}
+.saved{display:none;color:#087f5b;font-weight:bold;margin-top:12px}
+#summary{margin-top:20px;text-align:left}
+.item{background:#fff5fa;padding:15px;border-radius:14px;margin:10px 0;color:#422b49}
+.item b{color:#7628a8}
+.score{font-size:58px;color:#e67700;font-weight:bold}
+.creator{margin-top:25px;padding:20px;background:#fff2f8;border-radius:17px;color:#663b6e;line-height:1.7}
+.confetti{position:fixed;bottom:-40px;font-size:25px;z-index:50;animation:rise 4s linear forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+@media(max-width:600px){.choices,.statuses{grid-template-columns:1fr}.box{width:190px;height:210px}}
+</style>
+</head>
+<body>
+
+<section class="screen" id="intro">
+<div class="card">
+<div class="gift">🎁</div>
+<div class="by">MADE BY ASIF IKBAL LASKAR</div>
+<h1>Mystery Box</h1>
+<p class="sub">A fun classroom activity specially made for <b>Teachers</b> 💜</p>
+
+<label>👩‍🏫 Enter your name</label>
+<input id="name" placeholder="Example: Manisha Miss">
+
+<label>📚 Which subject do you teach?</label>
+<select id="subject">
+<option value="">Choose your subject</option><option>English</option><option>Mathematics</option>
+<option>Science</option><option>Social Science</option><option>Computer Science</option>
+<option>Hindi</option><option>Other</option>
+</select>
+
+<label>❤️ What do you enjoy most about teaching?</label>
+<div class="choices">
+<div class="choice" onclick="pick(this,'Students')">👩‍🎓 Students</div>
+<div class="choice" onclick="pick(this,'Teaching')">📚 Teaching</div>
+<div class="choice" onclick="pick(this,'Activities')">🎨 Activities</div>
+<div class="choice" onclick="pick(this,'Helping students')">❤️ Helping Students</div>
+</div>
+
+<label>🏫 How many years have you been teaching?</label>
+<input id="years" type="number" min="0" max="70" placeholder="Example: 5">
+<div class="error" id="error"></div>
+<button class="btn" onclick="start()">ENTER THE MYSTERY BOX 🎁</button>
+
+<p class="sub" style="font-size:14px;margin-top:25px">
+Created with creativity and effort by <b>Asif Ikbal Laskar</b> ❤️
+</p>
+</div>
+</section>
+
+<section class="screen" id="instructions">
+<div class="card">
+<div class="gift">📌</div>
+<div class="by">IMPORTANT INSTRUCTIONS FOR MANISHA MISS</div>
+<h2>Before You Finish 🎯</h2>
+<div class="creator" style="text-align:left">
+<b>1. You must submit the score screenshot to Asif Ikbal Laskar.</b><br>
+Otherwise, the activity will <b>NOT be considered closed</b>.
+<br><br>
+<b>2. Complete all 10 boxes and answer all 10 questions/tasks.</b>
+<br><br>
+<b>3. After submitting your screenshot, choose your status:</b><br>
+✅ DONE &nbsp; | &nbsp; ❌ NOT DONE &nbsp; | &nbsp; 🚫 I CAN’T DO &nbsp; | &nbsp; 💪 I WILL DO
+</div>
+<button class="btn" onclick="continueToGame()">I UNDERSTAND →</button>
+</div>
+</section>
+
+<section class="screen" id="game">
+<div class="card">
+<div class="top"><span id="welcome"></span><span id="progress"></span></div>
+
+<div class="box-page">
+<h2 id="pageTitle">Mystery Box</h2>
+<p class="sub" id="instruction">There is only ONE box on this page.<br>Click it to discover your surprise! 🎁</p>
+
+<button class="box" id="box" onclick="openBox()"><span>🎁</span></button>
+<div class="hint" id="hint">What could be inside?</div>
+
+<div id="inside">
+<div class="type" id="type"></div>
+<div class="task" id="task"></div>
+<div class="detail" id="detail"></div>
+
+<div class="answer-area" id="questionArea" style="display:none">
+<label>✍️ Your answer</label>
+<textarea id="answerInput" placeholder="Write your answer here..."></textarea>
+</div>
+
+<div class="answer-area" id="taskArea" style="display:none">
+<label>🎯 Choose your task status</label>
+<div class="statuses">
+<div class="status" onclick="pickStatus(this,'DONE')">✅ DONE</div>
+<div class="status" onclick="pickStatus(this,'NOT DONE')">❌ NOT DONE</div>
+<div class="status" onclick="pickStatus(this,'I CAN’T DO')">🚫 I CAN’T DO</div>
+<div class="status" onclick="pickStatus(this,'I WILL DO')">💪 I WILL DO</div>
+</div>
+</div>
+
+<div class="saved" id="saved">✅ Saved!</div>
+<button class="btn next" id="next" onclick="saveAndNext()">SAVE & NEXT →</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="screen" id="result">
+<div class="card">
+<div class="gift">🏆</div>
+<div class="by">MADE BY ASIF IKBAL LASKAR</div>
+<h2>🎉 MYSTERY BOX COMPLETE! 🎉</h2>
+<div class="score" id="finalScore">0 / 15</div>
+<p class="sub" id="finalText"></p>
+<div id="summary"></div><div class="creator" style="text-align:left">
+<b>📸 SCORE SCREENSHOT REQUIRED</b><br>
+Please take a screenshot of this score screen and submit it to
+<b>Asif Ikbal Laskar</b>. Otherwise, this activity will <b>NOT be closed</b>.
+</div>
+<label style="margin-top:20px">📋 Final submission status</label>
+<div class="statuses">
+<div class="status" onclick="pickFinalStatus(this,'DONE')">✅ DONE</div>
+<div class="status" onclick="pickFinalStatus(this,'NOT DONE')">❌ NOT DONE</div>
+<div class="status" onclick="pickFinalStatus(this,'I CAN’T DO')">🚫 I CAN’T DO</div>
+<div class="status" onclick="pickFinalStatus(this,'I WILL DO')">💪 I WILL DO</div>
+</div>
+<div class="saved" id="finalSaved"></div>
+<button class="btn" onclick="saveFinalStatus()">SUBMIT STATUS</button>
+
+<div class="creator">
+<b>💜 Created & Designed by Asif Ikbal Laskar</b><br>
+This Mystery Box was created as a fun classroom activity to bring
+questions, surprises and interaction into the classroom. 🎁
+</div>
+<button class="btn" onclick="location.reload()">🔄 PLAY AGAIN</button>
+</div>
+</section>
+
+<script>
+const tasks=[
+ {kind:"question",type:"QUESTION",q:"What is your favourite topic to teach? 📚",detail:"Tell us the topic you enjoy teaching the most.",points:1},
+ {kind:"question",type:"QUESTION",q:"Who is your best friend in school? 🏫💜",detail:"Write your best friend's name.",points:1},
+ {kind:"question",type:"QUESTION",q:"What do you enjoy most about teaching? ❤️",detail:"Tell us what makes teaching special for you.",points:1},
+ {kind:"question",type:"QUESTION",q:"Which classroom activity do you enjoy most? 🎨",detail:"Write the activity you like doing with students.",points:1},
+ {kind:"question",type:"QUESTION",q:"What is your funniest classroom memory? 😂",detail:"Write a short answer.",points:1},
+ {kind:"question",type:"QUESTION",q:"What quality do you value most in a student? 🌟",detail:"Tell us the quality and why.",points:1},
+ {kind:"question",type:"QUESTION",q:"What is one thing you want your students to always remember? 💡",detail:"Write a short message for your students.",points:1},
+ {kind:"task",type:"TASK",q:"Give a genuine compliment to one student! 💖",detail:"Choose a student and say something kind about them.",points:2},
+ {kind:"task",type:"TASK",q:"Give your class a motivational message! 🌟",detail:"Say something that makes your students feel proud.",points:2},
+ {kind:"task",type:"TASK",q:"Name 5 things in your classroom in 10 seconds! ⏱️",detail:"Ready... set... GO!",points:2}
+];
+
+let choice="",current=0,score=0,opened=false,status="";
+let responses=[];
+
+function pick(el,value){
+ document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");choice=value;
+}
+let finalStatus="";
+
+function continueToGame(){
+ document.getElementById("instructions").style.display="none";
+ document.getElementById("game").style.display="flex";
+ showPage();
+}
+
+function pickFinalStatus(el,value){
+ document.querySelectorAll("#result .status").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");
+ finalStatus=value;
+}
+
+function saveFinalStatus(){
+ if(!finalStatus){
+   alert("Please choose DONE, NOT DONE, I CAN’T DO, or I WILL DO.");
+   return;
+ }
+ const box=document.getElementById("finalSaved");
+ box.textContent="✅ Status submitted: "+finalStatus;
+ box.style.display="block";
+}
+function start(){
+ const name=document.getElementById("name").value.trim();
+ const subject=document.getElementById("subject").value;
+ const years=document.getElementById("years").value;
+ if(!name||!subject||!choice||years===""){
+  document.getElementById("error").textContent="Please fill in all the details first 😊";return;
+ }
+ document.getElementById("intro").style.display="none";
+ document.getElementById("instructions").style.display="flex";
+ document.getElementById("welcome").textContent="👩‍🏫 "+name;
+}
+function showPage(){
+ opened=false;status="";
+ const t=tasks[current];
+ document.getElementById("progress").textContent="BOX "+(current+1)+" OF "+tasks.length;
+ document.getElementById("pageTitle").textContent="Mystery Box "+(current+1)+" 🎁";
+ document.getElementById("instruction").style.display="block";
+ document.getElementById("box").style.display="flex";
+ document.getElementById("box").innerHTML="<span>🎁</span>";
+ document.getElementById("hint").style.display="block";
+ document.getElementById("inside").style.display="none";
+ document.getElementById("saved").style.display="none";
+ document.getElementById("answerInput").value="";
+ document.querySelectorAll(".status").forEach(x=>x.classList.remove("selected"));
+}
+function openBox(){
+ if(opened)return;
+ opened=true;
+ const t=tasks[current];
+ document.getElementById("box").innerHTML="<span>📦</span>";
+ document.getElementById("instruction").style.display="none";
+ document.getElementById("hint").style.display="none";
+ document.getElementById("type").textContent="🎁 "+t.type;
+ document.getElementById("task").textContent=t.q;
+ document.getElementById("detail").textContent=t.detail;
+ document.getElementById("questionArea").style.display=t.kind==="question"?"block":"none";
+ document.getElementById("taskArea").style.display=t.kind==="task"?"block":"none";
+ document.getElementById("next").textContent=current===tasks.length-1?"SAVE & SEE RESULT 🏆":"SAVE & NEXT →";
+ document.getElementById("inside").style.display="block";
+}
+function pickStatus(el,value){
+ document.querySelectorAll(".status").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");status=value;
+}
+function saveAndNext(){
+ const t=tasks[current];
+ let response="";
+ if(t.kind==="question"){
+   response=document.getElementById("answerInput").value.trim();
+   if(!response){alert("Please write an answer before continuing. ✍️");return}
+ }else{
+   response=status;
+   if(!response){alert("Please choose DONE, PARTIALLY DONE, NOT DONE, or IMPOSSIBLE.");return}
+ }
+ responses.push({question:t.q,type:t.kind,response:response});
+ score+=t.points;
+ document.getElementById("saved").style.display="block";
+ setTimeout(()=>{
+   if(current===tasks.length-1)finish();
+   else{current++;showPage();window.scrollTo({top:0,behavior:"smooth"});}
+ },350);
+}
+function finish(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("result").style.display="flex";
+ document.getElementById("finalScore").textContent=score+" / "+tasks.reduce((a,b)=>a+b.points,0);
+ const name=document.getElementById("name").value.trim();
+ document.getElementById("finalText").textContent="Well done, "+name+"! Here is your Mystery Box response summary. 🎉";
+ const summary=document.getElementById("summary");
+ summary.innerHTML="<h3 style='color:#7628a8'>📝 Your Responses</h3>";
+ responses.forEach((r,i)=>{
+   const d=document.createElement("div");d.className="item";
+   d.innerHTML="<b>Box "+(i+1)+" — "+(r.type==="question"?"Question":"Task")+"</b><br>"+r.question+"<br><strong>"+(r.type==="question"?"Answer: ":"Result: ")+"</strong>"+escapeHtml(r.response);
+   summary.appendChild(d);
+ });
+ celebrate();
+}
+function escapeHtml(s){
+ return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+function celebrate(){
+ const icons=["🎉","🎁","⭐","💜","🏆","✨"];
+ for(let i=0;i<20;i++)setTimeout(()=>{
+   const e=document.createElement("div");e.className="confetti";
+   e.textContent=icons[Math.floor(Math.random()*icons.length)];
+   e.style.left=Math.random()*100+"vw";
+   document.body.appendChild(e);setTimeout(()=>e.remove(),4000);
+ },i*80);
+}
+</script>
+</body>
+</html>
